@@ -1,8 +1,11 @@
 import argparse
+import logging
 import sys
 
-from yt_analyzer.analyzer import analyze_video
+from yt_analyzer.analyzer import VideoAnalysisError, analyze_video
 from yt_analyzer.extractor import VideoExtractionError
+
+logger = logging.getLogger(__name__)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -21,12 +24,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
     parser = build_parser()
     args = parser.parse_args(argv)
 
     try:
         result = analyze_video(args.url, model=args.model)
-    except (VideoExtractionError, RuntimeError, ValueError) as exc:
+    except (VideoExtractionError, VideoAnalysisError, RuntimeError, ValueError) as exc:
+        logger.debug("Detalhes técnicos da falha", exc_info=exc)
         print(f"Erro: {exc}", file=sys.stderr)
         return 1
 
